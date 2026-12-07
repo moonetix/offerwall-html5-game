@@ -57,14 +57,14 @@ npm start                 # http://localhost:3000
 | --- | --- | --- | --- |
 | `MOONETIX_APP_ID` | yes | | App ID from Offerwalls, your offerwall, Integration |
 | `MOONETIX_LINK_SALT` | yes | | Link hash salt from the same page. Server only. |
-| `MOONETIX_POSTBACK_KEY` | yes | | Postback secret key from the Postback page. Server only. |
+| `MOONETIX_POSTBACK_KEY` | yes | | Postback secret key from the Postback section of your offerwall. Server only. |
 | `PORT` | no | `3000` | HTTP port |
 | `DATABASE_PATH` | no | `./data.sqlite` | SQLite file for players, balances and transactions |
 | `CURRENCY_NAME` | no | `Coins` | Currency label returned by `/api/balance` |
 
 The server refuses to start without the three required values. The browser side has no configuration: the page talks only to its own origin, and the poll interval is `POLL_MS` (15 seconds) in `public/game.js`.
 
-Save this postback URL on the Postback page:
+Save this postback URL in the Postback section of your offerwall:
 
 ```text
 https://YOUR_HOST/moonetix/postback?user={user_id}&tx={transaction_id}&event={event_id}&status={status}&reward={reward}&payout={payout}&offer={offer_name}&hash={hash}
@@ -137,7 +137,7 @@ npx github:moonetix/postback-tester --preset moonetix \
 
 1. Open the game and click Earn coins. Confirm the age check. Your player ID is 1 on a fresh database.
 2. In the dashboard, open Offerwalls, your offerwall, Integration. Under Integration status, use Check a link, then Test a link with user ID `1`, and compare it with what `/api/offerwall-link` returns. They must match, apart from the `sub1=html5` tracking value.
-3. Click **Send a test postback** with user ID `1` and status 1. You can also send one from the Postback page. Within 15 seconds the coin counter goes up once.
+3. Click **Send a test postback** with user ID `1` and status 1. You can also send one from the Postback section. Within 15 seconds the coin counter goes up once.
 4. A status 2 test gets a new `test_` transaction ID that was never credited, so the server answers 200 and changes nothing.
 5. Test from a normal home or mobile connection. The offerwall blocks VPNs, proxies, Tor and data center networks.
 6. Before launch, remove the test rewards from your test account.
@@ -150,7 +150,7 @@ npx github:moonetix/postback-tester --preset moonetix \
 | `Missing environment variables: ...` | One of the three required values is empty in `.env`. |
 | Earn coins opens a new tab, not the pop-up | Expected on `http://` and on any host other than the site registered for your app. Serve the game over https on that domain. |
 | `/api/offerwall-link` answers 401 `sign_in_required` | The page has no sign-in token yet, or `localStorage` was cleared. Click Earn coins and confirm the age check again. |
-| Postback answers 403 `invalid hash` | `MOONETIX_POSTBACK_KEY` does not match the Postback page, or a proxy changed the query string. The hash covers `tx`, `user`, `reward` and `status` exactly as sent. |
+| Postback answers 403 `invalid hash` | `MOONETIX_POSTBACK_KEY` does not match the key in the Postback section of your offerwall, or a proxy changed the query string. The hash covers `tx`, `user`, `reward` and `status` exactly as sent. |
 | Postback answers 200 `ignored: unknown user` | The user ID is not a numeric player ID, for example `test_user` from a dashboard test. Send the test with your real player ID. |
 
 ## Read next
